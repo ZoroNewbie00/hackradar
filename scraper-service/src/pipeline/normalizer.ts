@@ -25,6 +25,7 @@ export interface RawHackathonInput {
   shortDescription:  string;
   fullDescription:   string;
   genre:             HackathonGenre;
+  subGenre?:         string;   // set by the ctftime, picoctf and instagram adapters
   organizer:         string;
   organizerLogo?:    string;
   locationType:      LocationType;

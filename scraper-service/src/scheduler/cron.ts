@@ -18,7 +18,7 @@ import { PrismaClient }  from "@prisma/client";
 import { MeiliSearch }   from "meilisearch";
 import { Ratelimit }     from "@upstash/ratelimit";
 import { Redis }         from "@upstash/redis";
-import Axiom             from "@axiomhq/js";
+import { Axiom }         from "@axiomhq/js";   // named export, not default
 
 import { fetchUnstopHackathons }    from "../adapters/unstop.adapter";
 import { fetchDevfolioHackathons }  from "../adapters/devfolio.adapter";

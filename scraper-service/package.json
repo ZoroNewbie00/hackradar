@@ -3,31 +3,37 @@
   "version": "0.1.0",
   "private": true,
   "description": "HackRadar scraper microservice — runs every 6h on Railway",
-  "main": "dist/index.js",
+  "main": "dist/scheduler/cron.js",
   "scripts": {
-    "dev":    "ts-node-dev --respawn --transpile-only src/scheduler/cron.ts",
-    "build":  "tsc",
-    "start":  "node dist/scheduler/cron.js",
-    "trigger":"ts-node --transpile-only src/scheduler/cron.ts",
+    "postinstall": "prisma generate --schema ../prisma/schema.prisma",
+    "dev": "ts-node-dev --respawn --transpile-only src/scheduler/cron.ts",
+    "build": "prisma generate --schema ../prisma/schema.prisma && tsc",
+    "start": "node dist/scheduler/cron.js",
+    "trigger": "ts-node --transpile-only src/scheduler/cron.ts",
     "health": "curl -s http://localhost:4000/health | jq"
   },
   "dependencies": {
-    "@axiomhq/js":    "^1.0.0",
+    "@axiomhq/js": "^1.0.0",
     "@prisma/client": "^5.14.0",
     "@upstash/redis": "^1.31.3",
-    "meilisearch":    "^0.41.0",
-    "node-cron":      "^3.0.3",
-    "openai":         "^4.50.0",
-    "zod":            "^3.23.8",
-    "express":        "^4.19.2"
+    "meilisearch": "^0.41.0",
+    "node-cron": "^3.0.3",
+    "openai": "^4.50.0",
+    "zod": "^3.23.8",
+    "express": "^4.19.2"
   },
   "devDependencies": {
-    "@types/express":   "^4.17.21",
-    "@types/node":      "^20.14.0",
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.14.0",
     "@types/node-cron": "^3.0.11",
-    "prisma":           "^5.14.0",
-    "ts-node":          "^10.9.2",
-    "ts-node-dev":      "^2.0.0",
-    "typescript":       "^5.4.5"
+    "prisma": "^5.14.0",
+    "ts-node": "^10.9.2",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.4.5"
+  },
+  "allowScripts": {
+    "@prisma/client@5.22.0": true,
+    "@prisma/engines@5.22.0": true,
+    "prisma@5.22.0": true
   }
 }

@@ -67,3 +67,5 @@ next-env.d.ts
 # Misc
 *.pem
 .cache/
+scraper-service/node_modules/
+scraper-service/dist/

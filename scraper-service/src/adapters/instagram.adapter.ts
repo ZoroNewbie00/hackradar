@@ -99,7 +99,7 @@ async function triggerApifyRun(handles: string[]): Promise<string> {
   );
 
   if (!res.ok) throw new Error(`Apify trigger failed: HTTP ${res.status}`);
-  const data: { data: { id: string } } = await res.json();
+  const data = await res.json() as { data: { id: string } };
   return data.data.id;
 }
 
@@ -112,7 +112,7 @@ async function waitForApifyRun(runId: string, timeoutMs = 180_000): Promise<stri
     const res = await fetch(
       `${APIFY_BASE}/actor-runs/${runId}?token=${APIFY_TOKEN}`
     );
-    const data: { data: { status: string; defaultDatasetId: string } } = await res.json();
+    const data = await res.json() as { data: { status: string; defaultDatasetId: string } };
 
     if (data.data.status === "SUCCEEDED") return data.data.defaultDatasetId;
     if (["FAILED","ABORTED","TIMED-OUT"].includes(data.data.status)) {
@@ -127,7 +127,7 @@ async function fetchApifyDataset(datasetId: string): Promise<ApifyItem[]> {
     `${APIFY_BASE}/datasets/${datasetId}/items?token=${APIFY_TOKEN}&limit=5000`
   );
   if (!res.ok) throw new Error(`Apify dataset fetch failed: HTTP ${res.status}`);
-  const raw: unknown[] = await res.json();
+  const raw = await res.json() as unknown[];
 
   return raw.flatMap(item => {
     const parsed = ApifyItemSchema.safeParse(item);
