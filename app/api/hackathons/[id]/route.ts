@@ -6,7 +6,7 @@ import { NextRequest, NextResponse }  from "next/server";
 import { auth }                        from "@clerk/nextjs/server";
 import { Redis }                       from "@upstash/redis";
 import { prisma }                      from "@/lib/prisma";
-import { Prisma }                      from "@prisma/client";
+import { Prisma, HackathonGenre, HackathonStatus } from "@prisma/client";
 import { z }                           from "zod";
 
 const redis = Redis.fromEnv();
@@ -81,8 +81,10 @@ export async function PATCH(
     title:            z.string().min(3).optional(),
     shortDescription: z.string().optional(),
     fullDescription:  z.string().optional(),
-    genre:            z.string().optional(),
-    status:           z.string().optional(),
+    // nativeEnum, not string: a bad value used to pass validation here and
+    // then 500 from Postgres instead of returning a 400.
+    genre:            z.nativeEnum(HackathonGenre).optional(),
+    status:           z.nativeEnum(HackathonStatus).optional(),
     isFeatured:       z.boolean().optional(),
     isVerified:       z.boolean().optional(),
     registrationFee:  z.number().int().min(0).optional(),

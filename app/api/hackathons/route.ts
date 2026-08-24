@@ -14,7 +14,7 @@ import { auth }                        from "@clerk/nextjs/server";
 import { Ratelimit }                   from "@upstash/ratelimit";
 import { Redis }                       from "@upstash/redis";
 import { prisma }                      from "@/lib/prisma";
-import { Prisma }                      from "@prisma/client";
+import { Prisma, HackathonGenre, HackathonStatus, LocationType, City, DataSource } from "@prisma/client";
 import { z }                           from "zod";
 import crypto                          from "crypto";
 
@@ -36,27 +36,23 @@ function getIP(req: NextRequest): string {
 
 // ─── Query schema (Zod validates and coerces URL params) ──────────────────────
 
+// Enums come from the generated Prisma client rather than being retyped here,
+// so they cannot drift from the schema. The previous hand-written city list
+// had MUMBAI twice and was missing DELHI and NATIONAL entirely, which made
+// those two valid cities 400 on every request.
 const HackathonQuerySchema = z.object({
-  genre: z
-    .enum(["HACKATHON","IDEATHON","CASE_STUDY","DATATHON","DESIGN_SPRINT","BUILD_SPRINT","CODING_CONTEST","OPEN_INNOVATION","CTF"])
-    .optional(),
+  genre: z.nativeEnum(HackathonGenre).optional(),
   genres: z                   // comma-separated multi-select
     .string()
     .optional()
     .transform(v => v ? v.split(",") : undefined),
-  city: z
-    .enum(["MUMBAI","MUMBAI","NAVI_MUMBAI","PUNE","OTHER"])
-    .optional(),
+  city: z.nativeEnum(City).optional(),
   cities: z
     .string()
     .optional()
     .transform(v => v ? v.split(",") : undefined),
-  locationType: z
-    .enum(["ONLINE","OFFLINE","HYBRID"])
-    .optional(),
-  status: z
-    .enum(["UPCOMING","REGISTRATION_OPEN","REGISTRATION_CLOSING_SOON","ONGOING","RESULTS_PENDING","CLOSED","CANCELLED"])
-    .optional(),
+  locationType: z.nativeEnum(LocationType).optional(),
+  status: z.nativeEnum(HackathonStatus).optional(),
   free:        z.coerce.boolean().optional(),
   minPrize:    z.coerce.number().int().min(0).optional(),
   from:        z.coerce.date().optional(),
@@ -273,18 +269,73 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
 
 // ─── POST handler (admin create) ──────────────────────────────────────────────
 
+// Zod types absent optionals as `T | undefined`, but Prisma's inputs declare
+// them as `T | null` with no undefined, which exactOptionalPropertyTypes
+// enforces. Zod already omits those keys at runtime, so this only has to line
+// the types up — keeping optionality, dropping undefined from the value type.
+function stripUndefined<T extends object>(o: T): { [K in keyof T]: Exclude<T[K], undefined> } {
+  return Object.fromEntries(
+    Object.entries(o).filter(([, v]) => v !== undefined)
+  ) as { [K in keyof T]: Exclude<T[K], undefined> };
+}
+
+// Mirrors the required columns of the Hackathon model. This route previously
+// passed the raw request body to prisma.create as `any`, so any admin-authed
+// client could write arbitrary shapes straight into the table.
+const CreateSchema = z.object({
+  slug:              z.string().min(1).max(120),
+  title:             z.string().min(3).max(200),
+  shortDescription:  z.string().min(1).max(400),
+  fullDescription:   z.string().min(1),
+  genre:             z.nativeEnum(HackathonGenre),
+  subGenre:          z.string().max(80).optional(),
+  organizer:         z.string().min(1).max(200),
+  organizerLogo:     z.string().url().optional(),
+  locationType:      z.nativeEnum(LocationType),
+  venueName:         z.string().max(200).optional(),
+  venueAddress:      z.string().max(400).optional(),
+  city:              z.nativeEnum(City),
+  latitude:          z.number().min(-90).max(90).optional(),
+  longitude:         z.number().min(-180).max(180).optional(),
+  registrationOpen:  z.coerce.date(),
+  registrationClose: z.coerce.date(),
+  eventStartDate:    z.coerce.date(),
+  eventEndDate:      z.coerce.date(),
+  minTeamSize:       z.number().int().min(1).optional(),
+  maxTeamSize:       z.number().int().min(1).optional(),
+  soloAllowed:       z.boolean().optional(),
+  registrationFee:   z.number().int().min(0).optional(),
+  prizeAmount:       z.number().int().min(0).optional(),
+  prizePot:          z.string().max(120).optional(),
+  registrationUrl:   z.string().url(),
+  websiteUrl:        z.string().url().optional(),
+  instagramUrl:      z.string().url().optional(),
+  tags:              z.array(z.string().max(60)).max(20).optional(),
+  coverImage:        z.string().url().optional(),
+  thumbnailImage:    z.string().url().optional(),
+  status:            z.nativeEnum(HackathonStatus).optional(),
+  isVerified:        z.boolean().optional(),
+  isFeatured:        z.boolean().optional(),
+  dataSource:        z.nativeEnum(DataSource),
+  externalId:        z.string().max(120).optional(),
+});
+
 export async function POST(req: NextRequest): Promise<NextResponse> {
   const { userId, sessionClaims } = auth();
   if (!userId || sessionClaims?.metadata?.role !== "admin") {
     return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
   }
 
-  // Full schema validation on body — same shape as NormalizedHackathon
-  // (omitted here for brevity — in prod this is a full Zod schema)
-  const body: unknown = await req.json();
+  const body: unknown = await req.json().catch(() => null);
+  const parsed = CreateSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
+  }
+
+  const data: Prisma.HackathonCreateInput = stripUndefined(parsed.data);
 
   try {
-    const created = await prisma.hackathon.create({ data: body as any });
+    const created = await prisma.hackathon.create({ data });
     // Flush cache so the new entry appears immediately
     const keys = await redis.keys("hackathons:*");
     if (keys.length) await redis.del(...keys);
