@@ -14,6 +14,7 @@ import { auth }                        from "@clerk/nextjs/server";
 import { Ratelimit }                   from "@upstash/ratelimit";
 import { Redis }                       from "@upstash/redis";
 import { prisma }                      from "@/lib/prisma";
+import { Prisma }                      from "@prisma/client";
 import { z }                           from "zod";
 import crypto                          from "crypto";
 
@@ -87,7 +88,10 @@ const CACHE_TTL_SECONDS = 1800; // 30 minutes
 
 // ─── Build Prisma where clause ────────────────────────────────────────────────
 
-function buildWhere(q: HackathonQuery) {
+// Annotated so Prisma types the search `mode` as QueryMode rather than letting
+// it widen to string, and so the conditional spreads check against the real
+// input type under exactOptionalPropertyTypes.
+function buildWhere(q: HackathonQuery): Prisma.HackathonWhereInput {
   // Combine single + multi-select genre
   const genres = q.genres ?? (q.genre ? [q.genre] : undefined);
   const cities  = q.cities  ?? (q.city  ? [q.city]  : undefined);

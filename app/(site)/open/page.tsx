@@ -3,7 +3,7 @@ import type { Metadata }      from "next";
 import { dehydrate, HydrationBoundary, QueryClient } from "@tanstack/react-query";
 import { prefetchHackathons } from "@/lib/hooks/use-hackathons";
 import { DiscoveryPageClient } from "@/components/pages/DiscoveryPageClient";
-import { Loading }             from "@/app/(site)/loading";
+import Loading             from "@/app/(site)/loading";
 
 export const metadata: Metadata = {
   title:       "Open Innovation Hackathons · HackRadar",

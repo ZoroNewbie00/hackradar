@@ -291,8 +291,11 @@ export function useSearchHackathons(q: string) {
     staleTime: 30 * 1000,        // 30 sec — search results can update quickly
     gcTime:    5 * 60 * 1000,
     // Don't show stale search results from a different query
-    placeholderData: (prev, prevKey) => {
-      const prevQ = prevKey?.[3] as string | undefined;
+    // v5 passes the previous Query object here, not the key — reach through
+    // .queryKey to get at it. (Indexing the Query directly always yielded
+    // undefined, so the placeholder never applied and results flashed empty.)
+    placeholderData: (prev, prevQuery) => {
+      const prevQ = prevQuery?.queryKey?.[3] as string | undefined;
       return prevQ?.startsWith(q.slice(0, -1)) ? prev : undefined;
     },
   });

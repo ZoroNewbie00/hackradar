@@ -1,6 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { deduplicate }  from "@/scraper-service/src/pipeline/normalizer";
 import type { NormalizedHackathon } from "@/scraper-service/src/pipeline/normalizer";
+// Static import, not require(): the "@" alias is a Vite resolve rule, which
+// require() does not consult.
+import { useFilterStore as store } from "@/lib/stores/filter.store";
 
 // ── Helper factory ────────────────────────────────────────────
 const now = new Date();
@@ -50,7 +53,7 @@ describe("deduplicate()", () => {
     const result = deduplicate([a, b]);
     expect(result).toHaveLength(1);
     // Should keep DEVFOLIO (higher priority)
-    expect(result[0].dataSource).toBe("DEVFOLIO");
+    expect(result[0]?.dataSource).toBe("DEVFOLIO");
   });
 
   it("deduplicates near-identical titles within 3 days", () => {
@@ -58,7 +61,7 @@ describe("deduplicate()", () => {
     const b = makeHack({ slug:"h2", title:"HackSPIT 2026 Hackathon", dataSource:"UNSTOP",   eventStartDate: d(31) });
     const result = deduplicate([a, b]);
     expect(result).toHaveLength(1);
-    expect(result[0].dataSource).toBe("UNSTOP");
+    expect(result[0]?.dataSource).toBe("UNSTOP");
   });
 
   it("keeps distinct events with same title but different dates", () => {
@@ -83,7 +86,7 @@ describe("deduplicate()", () => {
     const man = makeHack({ title:"HackSPIT 2026", dataSource:"MANUAL",    eventStartDate: d(30) });
     const result = deduplicate([ins, dev, man]);
     expect(result).toHaveLength(1);
-    expect(result[0].dataSource).toBe("MANUAL");
+    expect(result[0]?.dataSource).toBe("MANUAL");
   });
 });
 
@@ -111,9 +114,6 @@ describe("calcStatus()", () => {
 
 // ── Filter store tests ────────────────────────────────────────
 describe("useFilterStore", () => {
-  // Import the non-hook version for unit testing
-  const { useFilterStore: store } = require("@/lib/stores/filter.store");
-
   beforeEach(() => {
     store.getState().clearAll();
   });

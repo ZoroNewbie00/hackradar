@@ -1,7 +1,7 @@
 import { notFound }          from "next/navigation";
 import type { Metadata }     from "next";
 import { prisma }            from "@/lib/prisma";
-import { CollegeProfileClient } from "@/components/pages/CollegeProfileClient";
+import CollegeProfileClient from "@/components/pages/CollegeProfileClient";
 import { collegeSlug }       from "@/lib/utils";
 
 export const revalidate = 3600;

@@ -40,7 +40,7 @@ export function useIntersectionObserver(
 
     observerRef.current = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
+        if (entry?.isIntersecting) {
           setVisible(true);
           if (once) observerRef.current?.disconnect();
         } else if (!once) {

@@ -7,7 +7,9 @@ interface GlowCardProps {
   color?:     string;
   style?:     CSSProperties;
   className?: string;
-  onClick?:   MouseEventHandler<HTMLDivElement>;
+  // HTMLElement, not HTMLDivElement: `as` spans div/article/section/li, so the
+  // handler has to be assignable to all of them.
+  onClick?:   MouseEventHandler<HTMLElement>;
   as?:        "div" | "article" | "section" | "li";
   "data-testid"?: string;
 }

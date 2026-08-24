@@ -6,6 +6,7 @@ import { NextRequest, NextResponse }  from "next/server";
 import { auth }                        from "@clerk/nextjs/server";
 import { Redis }                       from "@upstash/redis";
 import { prisma }                      from "@/lib/prisma";
+import { Prisma }                      from "@prisma/client";
 import { z }                           from "zod";
 
 const redis = Redis.fromEnv();
@@ -96,9 +97,16 @@ export async function PATCH(
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
 
+  // Zod emits explicitly-undefined keys for absent optional fields. Prisma's
+  // update input rejects those under exactOptionalPropertyTypes, and sending
+  // them would be a no-op anyway, so drop them.
+  const data = Object.fromEntries(
+    Object.entries(parsed.data).filter(([, v]) => v !== undefined)
+  ) as Prisma.HackathonUpdateInput;
+
   const updated = await prisma.hackathon.update({
     where:  { id: params.id },
-    data:   parsed.data,
+    data,
     select: DETAIL_SELECT,
   });
 

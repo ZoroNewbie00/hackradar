@@ -549,9 +549,14 @@ async function main(): Promise<void> {
 
   // Seed colleges
   const collegeMap = new Map<string, string>();
+  // shortName -> full college name, used to fill each hackathon's required
+  // `organizer` field (no entry in HACKATHONS carries one of its own).
+  const collegeNames = new Map<string, string>();
+
   for (const c of COLLEGES) {
     const col = await prisma.college.create({ data: c });
     collegeMap.set(c.shortName, col.id);
+    collegeNames.set(c.shortName, c.name);
     console.log(`  ✓ College: ${c.shortName}`);
   }
 
@@ -562,15 +567,28 @@ async function main(): Promise<void> {
     const regClose = hackData.registrationClose;
     const evStart  = hackData.eventStartDate;
     const evEnd    = hackData.eventEndDate;
+    // Resolve first so the id is a plain string: Map.get is possibly-undefined,
+    // and connecting the relation (rather than setting the collegeId scalar)
+    // keeps this on Prisma's checked CreateInput branch, which nested
+    // `rounds.create` already commits us to.
+    const collegeId = collegeShortName ? collegeMap.get(collegeShortName) : undefined;
+
+    // No HACKATHONS entry sets `organizer`, which the schema requires. Derive it
+    // from the college that runs the event; the four entries with no college
+    // (collegeShortName: undefined) fall back to the source platform, which is
+    // right for the Devfolio listing but a placeholder for the other three —
+    // set a real organizer on those when you have one.
+    const organizer =
+      (collegeShortName ? collegeNames.get(collegeShortName) ?? collegeShortName : undefined)
+      ?? (hackData.dataSource.charAt(0) + hackData.dataSource.slice(1).toLowerCase());
 
     const created = await prisma.hackathon.create({
       data: {
         ...hackData,
+        organizer,
         status:  calcStatus(regClose, evStart, evEnd),
         prizeAmount: hackData.prizeAmount,
-        ...(collegeShortName && collegeMap.has(collegeShortName)
-          ? { collegeId: collegeMap.get(collegeShortName) }
-          : {}),
+        ...(collegeId ? { college: { connect: { id: collegeId } } } : {}),
         rounds: { create: rounds },
       },
     });

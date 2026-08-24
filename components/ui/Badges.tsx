@@ -25,8 +25,13 @@ function pill(color: string, bg: string, border: string): React.CSSProperties {
 }
 
 // ── Status badge ──────────────────────────────────────────────
+// Held separately so it can also serve as the lookup fallback: under
+// noUncheckedIndexedAccess a Record lookup is always possibly-undefined,
+// including STATUS_CFG.UPCOMING itself.
+const STATUS_FALLBACK = { label:"Upcoming", c:"#6B7A99", bg:"rgba(107,122,153,0.1)" };
+
 const STATUS_CFG: Record<string, { label:string; c:string; bg:string }> = {
-  UPCOMING:                  { label:"Upcoming",     c:"#6B7A99", bg:"rgba(107,122,153,0.1)" },
+  UPCOMING:                  STATUS_FALLBACK,
   REGISTRATION_OPEN:         { label:"Open",         c:"#00E676", bg:"rgba(0,230,118,0.1)"   },
   REGISTRATION_CLOSING_SOON: { label:"Closing Soon", c:"#FF6B35", bg:"rgba(255,107,53,0.1)"  },
   ONGOING:                   { label:"Live",         c:"#00D4FF", bg:"rgba(0,212,255,0.1)"   },
@@ -36,7 +41,7 @@ const STATUS_CFG: Record<string, { label:string; c:string; bg:string }> = {
 };
 
 export function StatusBadge({ status }: { status: string }) {
-  const cfg = STATUS_CFG[status] ?? STATUS_CFG.UPCOMING;
+  const cfg = STATUS_CFG[status] ?? STATUS_FALLBACK;
   return (
     <span data-testid="status-badge" style={pill(cfg.c, cfg.bg, `${cfg.c}33`)}>
       {status === "ONGOING" && (
@@ -93,7 +98,9 @@ export function CityBadge({ city, locationType }: { city: string; locationType?:
 }
 
 // ── Prize badge ───────────────────────────────────────────────
-export function PrizeBadge({ prize }: { prize?: string | null }) {
+// `| undefined` is explicit because exactOptionalPropertyTypes distinguishes
+// "prop absent" from "prop passed as undefined", and callers pass the latter.
+export function PrizeBadge({ prize }: { prize?: string | null | undefined }) {
   if (!prize) return null;
   return (
     <span data-testid="prize-badge" style={{ display:"inline-flex", alignItems:"center", gap:4, color:"#F59E0B", fontWeight:700, fontSize:14, fontFamily:"var(--font-display,'Space Grotesk',sans-serif)" }}>

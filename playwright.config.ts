@@ -28,12 +28,14 @@ export default defineConfig({
     },
   ],
 
-  webServer: process.env.CI
-    ? undefined
-    : {
-        command: "npm run dev",
-        url:     "http://localhost:3000",
-        reuseExistingServer: true,
-        timeout: 30_000,
-      },
+  // Omit the key entirely on CI (where a server is already running) rather than
+  // setting it to undefined, which exactOptionalPropertyTypes rejects.
+  ...(process.env.CI ? {} : {
+    webServer: {
+      command: "npm run dev",
+      url:     "http://localhost:3000",
+      reuseExistingServer: true,
+      timeout: 30_000,
+    },
+  }),
 });

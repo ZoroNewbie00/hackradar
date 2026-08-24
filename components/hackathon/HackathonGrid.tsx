@@ -66,7 +66,7 @@ export function HackathonGrid({ onCardClick, view }: HackathonGridProps) {
   const lastRowRef = useCallback((node: HTMLDivElement | null) => {
     if (!node || isFetchingNextPage || !hasNextPage) return;
     const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) fetchNextPage(); },
+      ([entry]) => { if (entry?.isIntersecting) fetchNextPage(); },
       { threshold: 0.1 }
     );
     observer.observe(node);

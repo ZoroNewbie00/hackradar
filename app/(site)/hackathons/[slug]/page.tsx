@@ -5,7 +5,7 @@ import { dehydrate, HydrationBoundary, QueryClient } from "@tanstack/react-query
 import { hackathonKeys, prefetchHackathons } from "@/lib/hooks/use-hackathons";
 import { DetailPageClient }  from "@/components/pages/DetailPageClient";
 import { prisma }            from "@/lib/prisma";
-import { Loading }           from "@/app/(site)/loading";
+import Loading           from "@/app/(site)/loading";
 
 export const revalidate = 600; // 10-min ISR for detail pages
 

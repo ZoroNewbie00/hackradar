@@ -2,8 +2,8 @@ import { Suspense }        from "react";
 import type { Metadata }   from "next";
 import { dehydrate, HydrationBoundary, QueryClient } from "@tanstack/react-query";
 import { prefetchHackathons } from "@/lib/hooks/use-hackathons";
-import { CalendarPageClient } from "@/components/pages/CalendarPageClient";
-import { Loading }            from "@/app/(site)/loading";
+import CalendarPageClient from "@/components/pages/CalendarPageClient";
+import Loading            from "@/app/(site)/loading";
 
 export const metadata: Metadata = {
   title:       "Event Calendar · HackRadar",

@@ -74,15 +74,15 @@ export interface NormalizedHackathon {
   shortDescription: string;
   fullDescription:  string;
   genre:            HackathonGenre;
-  subGenre?:        string;
+  subGenre?:        string | undefined;
   organizer:        string;
-  organizerLogo?:   string;
+  organizerLogo?:   string | undefined;
   locationType:     LocationType;
-  venueName?:       string;
-  venueAddress?:    string;
+  venueName?:       string | undefined;
+  venueAddress?:    string | undefined;
   city:             City;
-  latitude?:        number;
-  longitude?:       number;
+  latitude?:        number | undefined;
+  longitude?:       number | undefined;
   registrationOpen:  Date;
   registrationClose: Date;
   eventStartDate:    Date;
@@ -91,34 +91,42 @@ export interface NormalizedHackathon {
   maxTeamSize:       number;
   soloAllowed:       boolean;
   registrationFee:   number;
-  prizePot?:         string;
-  prizeBreakdown?:   Record<string, string>;
+  prizePot?:         string | undefined;
+  prizeBreakdown?:   Record<string, string> | undefined;
   registrationUrl:   string;
-  websiteUrl?:       string;
-  instagramUrl?:     string;
+  websiteUrl?:       string | undefined;
+  instagramUrl?:     string | undefined;
   tags:              string[];
-  coverImage?:       string;
-  thumbnailImage?:   string;
+  coverImage?:       string | undefined;
+  thumbnailImage?:   string | undefined;
   status:            HackathonStatus;
   isFeatured:        boolean;
   isVerified:        boolean;
   dataSource:        RawHackathonInput["source"];
-  externalId?:       string;
+  externalId?:       string | undefined;
   rounds: Array<{
     roundNumber:     number;
     name:            string;
-    description?:    string;
-    startDate?:      Date;
-    endDate?:        Date;
+    description?:    string | undefined;
+    startDate?:      Date | undefined;
+    endDate?:        Date | undefined;
     isOnline:        boolean;
-    submissionType?: string;
+    submissionType?: string | undefined;
   }>;
 }
 
 // ─── Enricher (GPT-4o-mini) ───────────────────────────────────────────────────
 // Only called when rawText is present and critical fields are missing.
 
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+// Constructed on first use, not at module load: the OpenAI SDK throws when the
+// key is absent, which otherwise made this module impossible to import at all —
+// including for the pure functions below that never call the API.
+let openaiClient: OpenAI | null = null;
+
+function getOpenAI(): OpenAI {
+  if (!openaiClient) openaiClient = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+  return openaiClient;
+}
 
 interface EnrichmentResult {
   registrationFee?:  number | null;
@@ -136,7 +144,7 @@ interface EnrichmentResult {
 
 async function enrichFromRawText(rawText: string): Promise<EnrichmentResult> {
   try {
-    const completion = await openai.chat.completions.create({
+    const completion = await getOpenAI().chat.completions.create({
       model:           "gpt-4o-mini",
       max_tokens:      600,
       temperature:     0,
@@ -256,14 +264,18 @@ export async function normalizeAndEnrich(
 
   // 4. Resolve rounds
   const rounds = raw.rounds
-    ?? (enriched.rounds?.map((r, i) => ({
-      roundNumber:    i + 1,
-      name:           r.name,
-      startDate:      r.date ? new Date(r.date) : undefined,
-      endDate:        r.date ? new Date(r.date) : undefined,
-      isOnline:       r.online,
-      submissionType: r.submissionType,
-    })))
+    ?? (enriched.rounds?.map((r, i) => {
+      // Omit the date keys entirely when there's no date: the target type has
+      // them optional, and exactOptionalPropertyTypes rejects explicit undefined.
+      const date = r.date ? new Date(r.date) : undefined;
+      return {
+        roundNumber:    i + 1,
+        name:           r.name,
+        ...(date ? { startDate: date, endDate: date } : {}),
+        isOnline:       r.online,
+        submissionType: r.submissionType,
+      };
+    }))
     ?? [];
 
   // 5. Prize & fee
@@ -390,6 +402,7 @@ export function deduplicate(items: NormalizedHackathon[]): NormalizedHackathon[]
   outer: for (const item of items) {
     for (let i = 0; i < result.length; i++) {
       const existing = result[i];
+      if (!existing) continue;   // bounded by result.length, but narrow for TS
       const dateDiff = Math.abs(
         (item.eventStartDate?.getTime() ?? 0) - (existing.eventStartDate?.getTime() ?? 0)
       ) / 86_400_000;
