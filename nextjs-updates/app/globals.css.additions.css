@@ -1,0 +1,53 @@
+/* ═══════════════════════════════════════════════════════════════
+   ADDITIONS to app/globals.css
+   Append everything below to the existing file (the :root tokens,
+   resets, and scrollbar rules already there are untouched).
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Fade-up entrance utilities ──────────────────────────────────
+   These are referenced throughout LandingPageClient (className="au d1"
+   etc.) but were never actually defined anywhere in the codebase, so
+   right now they silently do nothing. Adding them here. */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.au { animation: fadeUp 0.5s ease both; }
+.d1 { animation-delay: 0.05s; }
+.d2 { animation-delay: 0.1s; }
+.d3 { animation-delay: 0.15s; }
+.d4 { animation-delay: 0.2s; }
+.d5 { animation-delay: 0.25s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .au { animation: none; opacity: 1; transform: none; }
+}
+
+/* ── Horizontal scroll strip (genre cards on the landing page) ── */
+.hscroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.hscroll::-webkit-scrollbar { display: none; }
+
+/* ── Filter sidebar drawer (mobile) ──────────────────────────────
+   FilterSidebar.tsx switches to position:fixed inline below 860px;
+   these keyframes drive its entrance and the backdrop's fade. */
+@keyframes hrDrawerIn {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(0); }
+}
+
+/* Note: FilterSidebar.tsx checks prefers-reduced-motion itself and skips
+   the hrDrawerIn animation entirely when it's set, so no extra override
+   is needed here. */
+
+/* ── Loading spinner (NotifyModal submit button) ── */
+@keyframes hrSpin { to { transform: rotate(360deg); } }
+.hr-spin { animation: hrSpin 0.8s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .hr-spin { animation-duration: 1.6s; }
+}
+

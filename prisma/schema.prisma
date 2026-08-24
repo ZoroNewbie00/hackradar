@@ -1,0 +1,235 @@
+// schema.prisma
+// HackRadar — Primary database schema
+// PostgreSQL via Supabase · Prisma ORM · Row-Level Security enabled
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["fullTextSearch", "fullTextIndex"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")   // connection pooler (PgBouncer)
+  directUrl = env("DIRECT_URL")     // direct connection for migrations
+}
+
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
+enum HackathonGenre {
+  HACKATHON        // 24-48 hour build events
+  IDEATHON         // Idea / concept pitching
+  CASE_STUDY       // Business / consulting case competitions
+  DATATHON         // Data science / ML challenges
+  DESIGN_SPRINT    // UI/UX / product design
+  BUILD_SPRINT     // Mini-hackathon under 8 hours
+  CODING_CONTEST   // DSA / competitive programming
+  OPEN_INNOVATION  // Cross-domain open track
+  CTF              // Capture the Flag — cybersecurity competitions
+}
+
+enum HackathonStatus {
+  UPCOMING
+  REGISTRATION_OPEN
+  REGISTRATION_CLOSING_SOON  // < 3 days left
+  ONGOING
+  RESULTS_PENDING
+  CLOSED
+  CANCELLED
+}
+
+enum LocationType {
+  ONLINE
+  OFFLINE
+  HYBRID
+}
+
+enum DataSource {
+  UNSTOP
+  DEVFOLIO
+  INSTAGRAM
+  MANUAL
+  HACKEREARTH
+  MLH
+  GOOGLE
+  CTFTIME
+}
+
+enum City {
+  MUMBAI            // All Mumbai — South, Suburban, everything in between
+  NAVI_MUMBAI       // Nerul, Vashi, Belapur, Kharghar
+  PUNE              // All Pune locations
+  DELHI             // Delhi NCR — Delhi, Gurugram, Noida
+  NATIONAL          // National-level events not tied to one city (online or multi-city)
+  OTHER
+}
+
+// ─── Models ───────────────────────────────────────────────────────────────────
+
+model Hackathon {
+  id                String          @id @default(cuid())
+  slug              String          @unique
+
+  // Core content
+  title             String
+  shortDescription  String
+  fullDescription   String          @db.Text
+  genre             HackathonGenre
+  subGenre          String?         // e.g. "AI/ML", "FinTech", "Social Impact"
+
+  // Organizer
+  organizer         String
+  organizerLogo     String?
+  college           College?        @relation(fields: [collegeId], references: [id])
+  collegeId         String?
+
+  // Location
+  locationType      LocationType
+  venueName         String?
+  venueAddress      String?
+  city              City
+  latitude          Float?
+  longitude         Float?
+
+  // Timing
+  registrationOpen  DateTime
+  registrationClose DateTime
+  eventStartDate    DateTime
+  eventEndDate      DateTime
+
+  // Team configuration
+  minTeamSize       Int             @default(1)
+  maxTeamSize       Int             @default(4)
+  soloAllowed       Boolean         @default(false)
+
+  // Financial
+  registrationFee   Int             @default(0)  // INR, 0 = free
+  prizeAmount       Int?            // Numeric prize for sorting/filtering
+  prizePot          String?         // Formatted: "₹50,000 total"
+  prizeBreakdown    Json?           // { first: "₹25k", second: "₹15k", special: "₹5k" }
+
+  // Links
+  registrationUrl   String
+  websiteUrl        String?
+  instagramUrl      String?
+
+  // Rounds
+  rounds            Round[]
+
+  // Discovery metadata
+  tags              String[]
+  coverImage        String?
+  thumbnailImage    String?
+
+  // Status & verification
+  status            HackathonStatus @default(UPCOMING)
+  isVerified        Boolean         @default(false)
+  isFeatured        Boolean         @default(false)
+
+  // Source tracking
+  dataSource        DataSource
+  externalId        String?         // ID on source platform
+  lastSyncedAt      DateTime?
+
+  // Notifications
+  notifications     Notification[]
+
+  // Timestamps
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  // Indexes — tuned for the most common query patterns
+  @@index([genre, status, registrationClose])   // primary listing + filter
+  @@index([city, status])                        // city filter
+  @@index([status, eventStartDate])             // "this week" queries
+  @@index([isFeatured, status])                 // featured carousel
+  @@index([dataSource, externalId])             // upsert lookup
+  @@index([registrationFee, status])            // free filter
+  @@index([prizeAmount, status])                // prize sort
+  @@index([createdAt])                          // newest sort
+}
+
+model Round {
+  id             String     @id @default(cuid())
+  hackathon      Hackathon  @relation(fields: [hackathonId], references: [id], onDelete: Cascade)
+  hackathonId    String
+  roundNumber    Int
+  name           String
+  description    String?    @db.Text
+  startDate      DateTime?
+  endDate        DateTime?
+  isOnline       Boolean    @default(true)
+  submissionType String?    // "Presentation", "Working Prototype", "Report"
+
+  @@index([hackathonId])
+  @@unique([hackathonId, roundNumber])
+}
+
+model College {
+  id              String      @id @default(cuid())
+  name            String
+  shortName       String      @unique
+  city            City
+  instagramHandle String?
+  website         String?
+  latitude        Float?
+  longitude       Float?
+
+  // Cosmetic
+  logoUrl         String?
+  coverColor      String?     // Brand hex e.g. "#1E3A8A" for VJTI blue
+
+  hackathons      Hackathon[]
+
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@index([city])
+}
+
+model Notification {
+  id           String    @id @default(cuid())
+  hackathon    Hackathon @relation(fields: [hackathonId], references: [id], onDelete: Cascade)
+  hackathonId  String
+  email        String
+  userId       String?   // Clerk user ID if logged in
+  sentAt       DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@unique([hackathonId, email])
+  @@index([email])
+  @@index([sentAt])          // find unsent notifications
+}
+
+model ScraperRun {
+  id           String    @id @default(cuid())
+  startedAt    DateTime  @default(now())
+  completedAt  DateTime?
+  status       String    // "running" | "success" | "partial" | "failed"
+  fetched      Int       @default(0)
+  normalized   Int       @default(0)
+  created      Int       @default(0)
+  updated      Int       @default(0)
+  errors       Int       @default(0)
+  durationMs   Int?
+  errorLog     String?   @db.Text
+
+  @@index([startedAt])
+}
+
+// ─── Supabase RLS Notes ───────────────────────────────────────────────────────
+// Run these in the Supabase SQL editor after applying migrations:
+//
+// ALTER TABLE "Hackathon"    ENABLE ROW LEVEL SECURITY;
+// ALTER TABLE "Round"        ENABLE ROW LEVEL SECURITY;
+// ALTER TABLE "College"      ENABLE ROW LEVEL SECURITY;
+// ALTER TABLE "Notification" ENABLE ROW LEVEL SECURITY;
+// ALTER TABLE "ScraperRun"   ENABLE ROW LEVEL SECURITY;
+//
+// -- Public read access for hackathons, rounds, colleges
+// CREATE POLICY "public_read_hackathons" ON "Hackathon" FOR SELECT USING (true);
+// CREATE POLICY "public_read_rounds"     ON "Round"     FOR SELECT USING (true);
+// CREATE POLICY "public_read_colleges"   ON "College"   FOR SELECT USING (true);
+//
+// -- Only service_role can write (Next.js API routes use service_role key)
+// CREATE POLICY "service_write" ON "Hackathon"
+//   FOR ALL USING (auth.role() = 'service_role');
