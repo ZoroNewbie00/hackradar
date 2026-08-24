@@ -18,7 +18,12 @@ import { NextRequest as NR, NextResponse as NRE } from "next/server";
 import { Resend } from "resend";
 import { z as zz } from "zod";
 
-const resend = new Resend(process.env.RESEND_API_KEY!);
+// Constructed per-request, not at module load: the Resend SDK throws when the
+// key is absent, which broke `next build`'s page-data collection for this route
+// on any machine without RESEND_API_KEY set.
+function getResend(): Resend {
+  return new Resend(process.env.RESEND_API_KEY!);
+}
 
 const NotifySchema = zz.object({
   hackathonId: zz.string().min(1).max(64),
@@ -59,7 +64,7 @@ export async function POST(req: NR): Promise<NRE> {
     day:"numeric", month:"long", year:"numeric",
   });
 
-  await resend.emails.send({
+  await getResend().emails.send({
     from:    "HackRadar <alerts@hackradar.in>",
     to:      [email],
     subject: `✅ You're subscribed: ${hackathon.title}`,

@@ -51,8 +51,11 @@ const nextConfig = {
     ];
   },
 
-  // Rewrites for Meilisearch health check (admin only)
+  // Rewrites for Meilisearch health check (admin only).
+  // Skipped when MEILISEARCH_HOST is unset, otherwise the destination
+  // interpolates to the literal "undefined/:path*" and the build rejects it.
   async rewrites() {
+    if (!process.env.MEILISEARCH_HOST) return [];
     return [
       {
         source:      "/meilisearch/:path*",

@@ -138,11 +138,19 @@ async function fetchApifyDataset(datasetId: string): Promise<ApifyItem[]> {
 // ─── GPT enrichment (imported from normalizer module) ─────────────────────────
 
 import OpenAI from "openai";
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+// Lazily constructed, same as in the normalizer: the SDK throws on a missing
+// key, which would make this adapter impossible to import without one.
+let openaiClient: OpenAI | null = null;
+
+function getOpenAI(): OpenAI {
+  if (!openaiClient) openaiClient = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+  return openaiClient;
+}
 
 async function extractFromCaption(caption: string, college: { name: string; city: string }): Promise<Partial<RawHackathonInput> | null> {
   try {
-    const completion = await openai.chat.completions.create({
+    const completion = await getOpenAI().chat.completions.create({
       model:           "gpt-4o-mini",
       max_tokens:      500,
       temperature:     0,

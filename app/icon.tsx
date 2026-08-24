@@ -10,6 +10,11 @@ import { ImageResponse } from "next/og";
 export const size = { width: 32, height: 32 };
 export const contentType = "image/png";
 
+// Edge runtime, not Node: next/og's Node build resolves a font path through
+// fileURLToPath, which throws "Invalid URL" on Windows and fails the build at
+// import time. The edge build has no such path resolution.
+export const runtime = "edge";
+
 export default function Icon() {
   return new ImageResponse(
     (

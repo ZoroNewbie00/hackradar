@@ -15,8 +15,10 @@ declare global {
 export const meili: MeiliSearch =
   global._meili ??
   new MeiliSearch({
-    host:   process.env.MEILISEARCH_HOST!,
-    apiKey: process.env.MEILISEARCH_API_KEY!,
+    // Default host, not a bare assertion: the constructor throws on an empty
+    // host, and this module is imported during the production build.
+    host:   process.env.MEILISEARCH_HOST ?? "http://localhost:7700",
+    apiKey: process.env.MEILISEARCH_API_KEY ?? "",
   });
 
 if (process.env.NODE_ENV !== "production") {
