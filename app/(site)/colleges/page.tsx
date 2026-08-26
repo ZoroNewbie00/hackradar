@@ -63,9 +63,8 @@ export default async function CollegesPage() {
             <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(300px,1fr))", gap:16 }}>
               {group.map(col => (
                 <Link key={col.id} href={`/colleges/${collegeSlug(col.shortName)}`}
-                  style={{ display:"block", background:"#0A0B12", border:"1px solid #1C1E2E", borderRadius:8, padding:20, textDecoration:"none", transition:"border-color 0.2s,box-shadow 0.2s" }}
-                  onMouseEnter={e => { const el = e.currentTarget as HTMLElement; el.style.borderColor="rgba(0,212,255,0.4)"; el.style.boxShadow="0 0 20px rgba(0,212,255,0.08)"; }}
-                  onMouseLeave={e => { const el = e.currentTarget as HTMLElement; el.style.borderColor="#1C1E2E"; el.style.boxShadow="none"; }}>
+                  className="college-card"
+                  style={{ display:"block", background:"#0A0B12", borderRadius:8, padding:20, textDecoration:"none" }}>
                   <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:12 }}>
                     <div>
                       <div style={{ fontFamily:"var(--font-display,'Space Grotesk',sans-serif)", fontSize:15, fontWeight:700, color:"#F0F4FF" }}>{col.name}</div>

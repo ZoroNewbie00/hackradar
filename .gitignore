@@ -69,3 +69,6 @@ next-env.d.ts
 .cache/
 scraper-service/node_modules/
 scraper-service/dist/
+
+.vercel
+.env*

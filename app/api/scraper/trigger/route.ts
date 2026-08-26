@@ -126,3 +126,6 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
   return NextResponse.json({ ok: true, action: "full-scrape", queued: true });
 }
+
+// Vercel Cron Jobs invoke via GET.
+export const GET = POST;

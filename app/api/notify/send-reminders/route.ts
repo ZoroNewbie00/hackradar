@@ -85,3 +85,6 @@ export async function POST(req: NR): Promise<NRE> {
 
   return NRE.json({ ok: true, sent, total: pending.length });
 }
+
+// Vercel Cron Jobs invoke via GET.
+export const GET = POST;
