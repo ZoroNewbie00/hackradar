@@ -41,7 +41,7 @@ function prizeNum(s?: string): number {
 // ─── College data ─────────────────────────────────────────────────────────────
 
 const COLLEGES = [
-  { name:"SP Jain Institute of Technology",     shortName:"SPIT",      city:"MUMBAI" as City, instagramHandle:"@spit_mumbai",    website:"https://spit.ac.in",      latitude:19.1136, longitude:72.8697, coverColor:"#1E40AF" },
+  { name:"Sardar Patel Institute of Technology", shortName:"SPIT",      city:"MUMBAI" as City, instagramHandle:"@spit_mumbai",    website:"https://spit.ac.in",      latitude:19.1136, longitude:72.8697, coverColor:"#1E40AF" },
   { name:"Veermata Jijabai Technological Institute", shortName:"VJTI", city:"MUMBAI"     as City, instagramHandle:"@vjti_mumbai",    website:"https://vjti.ac.in",      latitude:19.0233, longitude:72.8562, coverColor:"#991B1B" },
   { name:"Dwarkadas J. Sanghvi College of Engineering", shortName:"DJSCE", city:"MUMBAI" as City, instagramHandle:"@djsce_mumbai", website:"https://djsce.ac.in",    latitude:19.1104, longitude:72.8372, coverColor:"#1E3A5F" },
   { name:"KJ Somaiya Institute of Engineering", shortName:"KJSIEIT",   city:"MUMBAI" as City, instagramHandle:"@kjsieit",        website:"https://kjsieit.in",      latitude:19.0726, longitude:72.8926, coverColor:"#7C3AED" },

@@ -10,7 +10,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { X, LayoutGrid, List, Filter } from "lucide-react";
 import { HackathonGrid } from "@/components/hackathon/HackathonGrid";
 import { FilterSidebar, SIDEBAR_MOBILE_QUERY } from "@/components/ui/FilterSidebar";
@@ -29,11 +29,25 @@ interface DiscoveryPageClientProps {
 
 export function DiscoveryPageClient({ initialFilters, genreLabel, accentColor = "#00D4FF" }: DiscoveryPageClientProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const filters = useFilterStore();
   const activeCount = useActiveFilterCount();
   const view = useViewMode();
   const actions = useFilterActions();
   const isMobile = useMediaQuery(SIDEBAR_MOBILE_QUERY);
+
+  // Seed the store from this page's own filters. The store survives
+  // client-side navigation, so without this a genre picked on /hackathons
+  // stays applied on /ideathons — the page prefetches one genre server-side
+  // while the client queries another. Keyed on pathname so it re-seeds when
+  // you move between genre pages but doesn't fight your own toggling here.
+  const seededPath = useRef<string | null>(null);
+  useEffect(() => {
+    if (seededPath.current === pathname) return;
+    seededPath.current = pathname;
+    actions.applyPageFilters(initialFilters ?? {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
 
   // Default the sidebar to closed on mobile / open on desktop the first time
   // each layout is seen, without fighting the user's own toggle afterward.
@@ -82,7 +96,9 @@ export function DiscoveryPageClient({ initialFilters, genreLabel, accentColor = 
   ];
 
   return (
-    <div style={{ display: "flex", height: "calc(100vh - 60px)", overflow: "hidden", position: "relative", zIndex: 1 }}>
+    // 100dvh, not 100vh: on mobile browsers 100vh includes the collapsing URL
+    // bar, so the last row of cards sits permanently below the fold.
+    <div style={{ display: "flex", height: "calc(100dvh - 60px)", overflow: "hidden", position: "relative", zIndex: 1 }}>
       {/* Backdrop — mobile drawer mode only */}
       {isMobile && filters.sidebarOpen && (
         <div

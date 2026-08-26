@@ -16,7 +16,7 @@
 
 import { useState, useEffect, Fragment } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronRight, Code2, Lightbulb, FileText, Database, Palette, Hammer, Terminal, Sparkles, type LucideIcon } from "lucide-react";
+import { ArrowRight, ChevronRight, Code2, Lightbulb, FileText, Database, Palette, Hammer, Terminal, Sparkles, Shield, type LucideIcon } from "lucide-react";
 import { useFeaturedHackathons, useHackathons } from "@/lib/hooks/use-hackathons";
 import { useAnimatedNumber, useMediaQuery } from "@/lib/hooks/utils";
 import { LaserGrid } from "@/components/ui/LaserGrid";
@@ -61,6 +61,7 @@ const GENRE_STRIP: Array<{ key: HackathonGenre; nav: string }> = [
   { key: "BUILD_SPRINT", nav: "/build" },
   { key: "CODING_CONTEST", nav: "/coding" },
   { key: "OPEN_INNOVATION", nav: "/open" },
+  { key: "CTF", nav: "/ctf" },
 ];
 
 const GENRE_ICONS: Record<HackathonGenre, LucideIcon> = {
@@ -72,7 +73,7 @@ const GENRE_ICONS: Record<HackathonGenre, LucideIcon> = {
   BUILD_SPRINT:    Hammer,
   CODING_CONTEST:  Terminal,
   OPEN_INNOVATION: Sparkles,
-  CTF:             Sparkles,
+  CTF:             Shield,
 };
 
 // ── Featured carousel ─────────────────────────────────────────

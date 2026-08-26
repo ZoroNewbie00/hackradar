@@ -105,7 +105,7 @@ export default function SubmitPage() {
       <GlowCard>
         <div style={{ padding:"24px 28px" }}>
           {field("Event Title *",           "title",           "text", "HackSPIT 2026")}
-          {field("Organiser / College *",   "organizer",       "text", "SP Jain Institute of Technology")}
+          {field("Organiser / College *",   "organizer",       "text", "Sardar Patel Institute of Technology")}
           {field("Registration URL *",      "registrationUrl", "url",  "https://unstop.com/hackathons/...")}
           {field("Event Date",              "eventDate",       "date")}
           {field("Instagram Post URL",      "instagramUrl",    "url",  "https://instagram.com/p/...")}

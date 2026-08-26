@@ -4,7 +4,10 @@ import { useState, useEffect, useRef } from "react";
 import Link                              from "next/link";
 import { usePathname }                   from "next/navigation";
 import { useAuth, UserButton }           from "@clerk/nextjs";
-import { Menu, X, ChevronDown }          from "lucide-react";
+import {
+  Menu, X, ChevronDown, Brain, Palette, Zap, Code2, Globe,
+  CalendarDays, Map as MapIcon, School,
+} from "lucide-react";
 import { SearchBar }                     from "@/components/ui/SearchBar";
 import { useMediaQuery }                 from "@/lib/hooks/utils";
 import { cn }                            from "@/lib/utils";
@@ -13,23 +16,29 @@ const NAV_LINKS = [
   { label: "Hackathons",   href: "/hackathons",   genre: "HACKATHON"  },
   { label: "Ideathons",    href: "/ideathons",    genre: "IDEATHON"   },
   { label: "Case Studies", href: "/case-studies", genre: "CASE_STUDY" },
-  { label: "Datathons",    href: "/datathons",    genre: "DATATHON"   },
+  { label: "CTF",          href: "/ctf",          genre: "CTF"        },
 ] as const;
 
 const MORE_LINKS = [
-  { label: "Design Sprints",  href: "/design"   },
-  { label: "Build Sprints",   href: "/build"    },
-  { label: "Coding Contests", href: "/coding"   },
-  { label: "Open Innovation", href: "/open"     },
-  { label: "📅 Calendar",     href: "/calendar" },
-  { label: "🗺 Map View",     href: "/map"      },
-  { label: "🏫 Colleges",     href: "/colleges" },
+  { label: "Datathons",       href: "/datathons", Icon: Brain        },
+  { label: "Design Sprints",  href: "/design",    Icon: Palette      },
+  { label: "Build Sprints",   href: "/build",     Icon: Zap          },
+  { label: "Coding Contests", href: "/coding",    Icon: Code2        },
+  { label: "Open Innovation", href: "/open",      Icon: Globe        },
+  { label: "Calendar",        href: "/calendar",  Icon: CalendarDays },
+  { label: "Map View",        href: "/map",       Icon: MapIcon      },
+  { label: "Colleges",        href: "/colleges",  Icon: School       },
 ] as const;
 
 export function Navbar() {
   const pathname     = usePathname();
   const { isSignedIn } = useAuth();
-  const isMobile     = useMediaQuery("(max-width: 768px)");
+  // Tablets get the drawer too — below ~900px the five nav links, the search
+  // field and the auth button no longer fit on one row without wrapping.
+  const isMobile     = useMediaQuery("(max-width: 900px)");
+  // Between the drawer breakpoint and ~1080px everything fits *except* the
+  // search field, so drop that first rather than crowding the links.
+  const hideSearch   = useMediaQuery("(max-width: 1080px)");
 
   const [scrolled,     setScrolled]     = useState(false);
   const [mobileOpen,   setMobileOpen]   = useState(false);
@@ -58,6 +67,15 @@ export function Navbar() {
   // Close mobile nav on route change
   useEffect(() => { setMobileOpen(false); }, [pathname]);
 
+  // Lock body scroll while the drawer covers the viewport, otherwise the page
+  // behind it scrolls under your finger on touch devices.
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  }, [mobileOpen]);
+
   const isActive = (href: string) =>
     pathname === href || (href !== "/" && pathname.startsWith(href));
 
@@ -76,8 +94,8 @@ export function Navbar() {
           transition:          "all 0.25s ease",
           display:             "flex",
           alignItems:          "center",
-          padding:             "0 24px",
-          gap:                 24,
+          padding:             isMobile ? "0 16px" : "0 24px",
+          gap:                 isMobile ? 12 : 24,
         }}
         aria-label="Main navigation"
       >
@@ -162,20 +180,23 @@ export function Navbar() {
                     overflow:     "hidden",
                     boxShadow:    "0 8px 32px rgba(0,0,0,0.6)",
                   }}>
-                  {MORE_LINKS.map(link => (
-                    <Link key={link.href} href={link.href} role="menuitem"
+                  {MORE_LINKS.map(({ label, href, Icon }) => (
+                    <Link key={href} href={href} role="menuitem"
                       style={{
-                        display:         "block",
+                        display:         "flex",
+                        alignItems:      "center",
+                        gap:             10,
                         padding:         "10px 16px",
                         fontSize:        13,
-                        color:           isActive(link.href) ? "#00D4FF" : "#6B7A99",
+                        color:           isActive(href) ? "#00D4FF" : "#6B7A99",
                         textDecoration:  "none",
                         borderBottom:    "1px solid #1C1E2E11",
                         transition:      "background 0.1s, color 0.1s",
                       }}
                       onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "#0A0B12"; (e.currentTarget as HTMLElement).style.color = "#F0F4FF"; }}
-                      onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "transparent"; (e.currentTarget as HTMLElement).style.color = isActive(link.href) ? "#00D4FF" : "#6B7A99"; }}>
-                      {link.label}
+                      onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "transparent"; (e.currentTarget as HTMLElement).style.color = isActive(href) ? "#00D4FF" : "#6B7A99"; }}>
+                      <Icon size={14} style={{ flexShrink: 0, opacity: 0.85 }}/>
+                      {label}
                     </Link>
                   ))}
                 </div>
@@ -189,7 +210,7 @@ export function Navbar() {
 
         {/* Right side: search + auth */}
         <div style={{ display:"flex", alignItems:"center", gap:12, flexShrink:0 }}>
-          {!isMobile && <SearchBar compact/>}
+          {!hideSearch && <SearchBar compact/>}
 
           {isSignedIn ? (
             <UserButton afterSignOutUrl="/" appearance={{ elements: { avatarBox: { width:30, height:30 } } }}/>
@@ -233,11 +254,11 @@ export function Navbar() {
           }}>
           <SearchBar style={{ marginBottom:20 }}/>
 
-          {[...NAV_LINKS, ...MORE_LINKS].map(link => (
+          {NAV_LINKS.map(link => (
             <Link key={link.href} href={link.href}
               style={{
                 display:        "block",
-                padding:        "14px 0",
+                padding:        "14px 2px",
                 borderBottom:   "1px solid #1C1E2E33",
                 fontSize:       16,
                 fontWeight:     600,
@@ -246,6 +267,29 @@ export function Navbar() {
                 fontFamily:     "var(--font-display)",
               }}>
               {link.label}
+            </Link>
+          ))}
+
+          <div style={{ fontSize:10, color:"#3D4466", letterSpacing:"0.14em", textTransform:"uppercase", fontWeight:700, margin:"22px 0 4px" }}>
+            More
+          </div>
+
+          {MORE_LINKS.map(({ label, href, Icon }) => (
+            <Link key={href} href={href}
+              style={{
+                display:        "flex",
+                alignItems:     "center",
+                gap:            11,
+                padding:        "13px 2px",
+                borderBottom:   "1px solid #1C1E2E33",
+                fontSize:       15,
+                fontWeight:     600,
+                color:          isActive(href) ? "#00D4FF" : "#F0F4FF",
+                textDecoration: "none",
+                fontFamily:     "var(--font-display)",
+              }}>
+              <Icon size={16} style={{ flexShrink:0, opacity:0.7 }}/>
+              {label}
             </Link>
           ))}
 

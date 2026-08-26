@@ -20,6 +20,7 @@ const GENRE_GRAD: Record<string, string> = {
   BUILD_SPRINT:    "linear-gradient(140deg,#1a0800,#281000,#381800)",
   CODING_CONTEST:  "linear-gradient(140deg,#010c2a,#011238,#011846)",
   OPEN_INNOVATION: "linear-gradient(140deg,#001a18,#002824,#003630)",
+  CTF:             "linear-gradient(140deg,#1a0004,#280008,#38000e)",
 };
 
 function CardCover({ genre, orgShort }: { genre: string; orgShort: string }) {

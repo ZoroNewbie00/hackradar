@@ -37,6 +37,7 @@ export interface FilterState {
   setSidebarOpen: (open:     boolean)          => void;
   clearAll:       ()                           => void;
   applyGenreOnly: (genre:    HackathonGenre)   => void;
+  applyPageFilters: (partial: Partial<FilterState>) => void;
 
   // Derived
   activeFilterCount: () => number;
@@ -98,6 +99,22 @@ export const useFilterStore = create<FilterState>()(
       // Jump straight to one genre, clearing everything else
       applyGenreOnly: (genre) => set({ ...DEFAULTS, genres: [genre] }),
 
+      // Seed a genre page with its own filters. Resets the filter fields so
+      // selections made on a previously-visited page don't leak in (the store
+      // survives client-side navigation), but deliberately leaves UI state —
+      // view mode and sidebar open/closed — as the user left it.
+      applyPageFilters: (partial) => set({
+        genres:   [],
+        cities:   [],
+        locTypes: [],
+        fee:      DEFAULTS.fee,
+        sort:     DEFAULTS.sort,
+        search:   "",
+        minPrize: 0,
+        page:     1,
+        ...partial,
+      }),
+
       activeFilterCount: () => {
         const { genres, cities, locTypes, fee, search, minPrize } = get();
         return (
@@ -146,4 +163,5 @@ export const useFilterActions   = () => useFilterStore(s => ({
   setView:        s.setView,
   clearAll:       s.clearAll,
   applyGenreOnly: s.applyGenreOnly,
+  applyPageFilters: s.applyPageFilters,
 }));

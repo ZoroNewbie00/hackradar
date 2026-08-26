@@ -14,13 +14,12 @@ interface HackathonGridProps {
   view:        "grid" | "list";
 }
 
-// How many columns at each breakpoint
+// How many columns at each breakpoint.
+// Capped at 2 deliberately: the filter sidebar eats ~266px of the row, so a
+// third column only ever rendered as a sliver clipped by the scroll container.
 function useColumnCount(): number {
-  const isMobile = useMediaQuery("(max-width: 639px)");
-  const isTablet = useMediaQuery("(max-width: 1023px)");
-  if (isMobile) return 1;
-  if (isTablet) return 2;
-  return 3;
+  const isNarrow = useMediaQuery("(max-width: 700px)");
+  return isNarrow ? 1 : 2;
 }
 
 const CARD_HEIGHT_GRID = 420; // px — approximate card height in grid view
@@ -30,6 +29,8 @@ const GAP              = 20;  // px — gap between cards
 export function HackathonGrid({ onCardClick, view }: HackathonGridProps) {
   const parentRef  = useRef<HTMLDivElement>(null);
   const cols       = useColumnCount();
+  const isNarrow   = useMediaQuery("(max-width: 700px)");
+  const pad        = isNarrow ? "16px 14px" : "24px 28px";
   const filters    = useFilterStore(s => s.toQueryFilters());
 
   const {
@@ -88,9 +89,9 @@ export function HackathonGrid({ onCardClick, view }: HackathonGridProps) {
     return (
       <div style={{
         display:             "grid",
-        gridTemplateColumns: `repeat(${cols}, 1fr)`,
+        gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
         gap:                 GAP,
-        padding:             "24px 28px",
+        padding:             pad,
       }}>
         {Array.from({ length: cols * 2 }).map((_, i) => (
           <SkeletonCard key={i} delay={i * 80}/>
@@ -128,7 +129,7 @@ export function HackathonGrid({ onCardClick, view }: HackathonGridProps) {
   return (
     <div
       ref={parentRef}
-      style={{ flex:1, overflowY:"auto", position:"relative", padding:"24px 28px" }}
+      style={{ flex:1, overflowY:"auto", overflowX:"hidden", position:"relative", padding:pad }}
       data-testid="hackathon-grid"
     >
       {/* Virtual scroll container */}
@@ -155,7 +156,7 @@ export function HackathonGrid({ onCardClick, view }: HackathonGridProps) {
                 isFetchingNextPage ? (
                   <div style={{
                     display:             "grid",
-                    gridTemplateColumns: view === "grid" ? `repeat(${cols}, 1fr)` : "1fr",
+                    gridTemplateColumns: view === "grid" ? `repeat(${cols}, minmax(0, 1fr))` : "1fr",
                     gap:                 GAP,
                     marginBottom:        GAP,
                   }}>
@@ -165,7 +166,7 @@ export function HackathonGrid({ onCardClick, view }: HackathonGridProps) {
               ) : (
                 <div style={{
                   display:             view === "grid" ? "grid" : "flex",
-                  gridTemplateColumns: view === "grid" ? `repeat(${cols}, 1fr)` : undefined,
+                  gridTemplateColumns: view === "grid" ? `repeat(${cols}, minmax(0, 1fr))` : undefined,
                   flexDirection:       view === "list" ? "column" : undefined,
                   gap:                 GAP,
                   marginBottom:        GAP,
