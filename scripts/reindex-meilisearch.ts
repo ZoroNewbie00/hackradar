@@ -53,6 +53,7 @@ async function reindex() {
     });
 
     if (batch.length === 0) break;
+    const lastInBatch = batch[batch.length - 1]!; // non-empty per the check above
 
     const docs = batch.map(h => ({
       id:               h.id,
@@ -84,11 +85,11 @@ async function reindex() {
       // Don't wait for indexing — fire and move on (Meili processes async)
       console.log(`  ✓ Batch ${Math.ceil(indexed / BATCH) + 1}: queued ${docs.length} docs (task ${task.taskUid})`);
     } else {
-      console.log(`  [dry] Would index ${docs.length} docs (${batch[0].title} … ${batch[batch.length-1].title})`);
+      console.log(`  [dry] Would index ${docs.length} docs (${batch[0]!.title} … ${lastInBatch.title})`);
     }
 
     indexed += batch.length;
-    cursor   = batch[batch.length - 1].id;
+    cursor   = lastInBatch.id;
 
     if (batch.length < BATCH) break;
   }
