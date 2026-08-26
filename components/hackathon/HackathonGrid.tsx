@@ -73,6 +73,16 @@ export function HackathonGrid({ onCardClick, view }: HackathonGridProps) {
     return () => observer.disconnect();
   }, [isFetchingNextPage, hasNextPage, fetchNextPage]);
 
+  // Rows have variable real height (card content varies), but estimateSize
+  // above is a fixed guess — without measuring the actual rendered height,
+  // react-virtual keeps stacking rows at the estimated offset and later rows
+  // visually overlap earlier ones. measureElement corrects each row's height
+  // after it renders.
+  const measureRow = useCallback((node: HTMLDivElement | null, isSentinel: boolean) => {
+    if (isSentinel) lastRowRef(node);
+    if (node) rowVirtualiser.measureElement(node);
+  }, [lastRowRef, rowVirtualiser]);
+
   // Loading state
   if (isLoading) {
     return (
@@ -131,7 +141,7 @@ export function HackathonGrid({ onCardClick, view }: HackathonGridProps) {
           return (
             <div
               key={virtualRow.index}
-              ref={isSentinel ? lastRowRef : undefined}
+              ref={node => measureRow(node, isSentinel)}
               data-index={virtualRow.index}
               style={{
                 position:  "absolute",

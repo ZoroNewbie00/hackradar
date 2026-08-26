@@ -198,10 +198,12 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
 
   // 3. Check Redis cache
   const key    = cacheKey(params);
-  const cached = await redis.get<string>(key);
+  // The Upstash client auto-deserializes JSON on get(), so `cached` is
+  // already the parsed response object — not a string to JSON.parse again.
+  const cached = await redis.get(key);
 
   if (cached) {
-    return NextResponse.json(JSON.parse(cached), {
+    return NextResponse.json(cached, {
       headers: {
         "X-Cache":        "HIT",
         "X-RateLimit-Remaining": String(remaining),

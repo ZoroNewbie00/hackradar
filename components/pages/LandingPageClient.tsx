@@ -16,7 +16,7 @@
 
 import { useState, useEffect, Fragment } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronRight, Code2, Lightbulb, FileText, Database, Palette, Hammer, Terminal, Sparkles, type LucideIcon } from "lucide-react";
 import { useFeaturedHackathons, useHackathons } from "@/lib/hooks/use-hackathons";
 import { useAnimatedNumber, useMediaQuery } from "@/lib/hooks/utils";
 import { LaserGrid } from "@/components/ui/LaserGrid";
@@ -62,6 +62,18 @@ const GENRE_STRIP: Array<{ key: HackathonGenre; nav: string }> = [
   { key: "CODING_CONTEST", nav: "/coding" },
   { key: "OPEN_INNOVATION", nav: "/open" },
 ];
+
+const GENRE_ICONS: Record<HackathonGenre, LucideIcon> = {
+  HACKATHON:       Code2,
+  IDEATHON:        Lightbulb,
+  CASE_STUDY:      FileText,
+  DATATHON:        Database,
+  DESIGN_SPRINT:   Palette,
+  BUILD_SPRINT:    Hammer,
+  CODING_CONTEST:  Terminal,
+  OPEN_INNOVATION: Sparkles,
+  CTF:             Sparkles,
+};
 
 // ── Featured carousel ─────────────────────────────────────────
 function FeaturedCarousel({ hacks }: { hacks: Hackathon[] }) {
@@ -267,10 +279,13 @@ export function LandingPageClient() {
             <div style={{ display: "flex", gap: 12, paddingBottom: 8, width: "max-content" }}>
               {GENRE_STRIP.map(({ key, nav }) => {
                 const color = GENRE_COLORS[key] ?? "#00D4FF";
+                const Icon = GENRE_ICONS[key];
                 return (
                   <GlowCard key={key} color={color} onClick={() => handleGenreClick(key, nav)} style={{ cursor: "pointer", width: 152, flexShrink: 0 }}>
                     <div style={{ padding: "18px 16px 16px" }}>
-                      <div style={{ width: 36, height: 36, background: `${color}18`, border: `1px solid ${color}44`, borderRadius: 6, display: "flex", alignItems: "center", justifyContent: "center", color, marginBottom: 12, fontSize: 18 }} />
+                      <div style={{ width: 36, height: 36, background: `${color}18`, border: `1px solid ${color}44`, borderRadius: 6, display: "flex", alignItems: "center", justifyContent: "center", color, marginBottom: 12 }}>
+                        <Icon size={18} />
+                      </div>
                       <div style={{ fontFamily: "var(--font-display)", fontSize: 14, fontWeight: 700, color: "#F0F4FF", marginBottom: 4 }}>{GENRE_LABELS[key]}</div>
                     </div>
                   </GlowCard>
