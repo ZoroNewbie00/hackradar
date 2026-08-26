@@ -65,7 +65,7 @@ export async function POST(req: NR): Promise<NRE> {
   });
 
   await getResend().emails.send({
-    from:    "HackRadar <alerts@hackradar.in>",
+    from:    "HackRadar <alerts@mail.zoronewbie.xyz>",
     to:      [email],
     subject: `✅ You're subscribed: ${hackathon.title}`,
     html:    `

@@ -42,7 +42,7 @@ export async function POST(req: NR): Promise<NRE> {
 
     try {
       await resendClient.emails.send({
-        from:    "HackRadar <alerts@hackradar.in>",
+        from:    "HackRadar <alerts@mail.zoronewbie.xyz>",
         to:      [notif.email],
         subject: `⚠️ Closing Soon: ${hackathon.title} — Registrations end ${closingDate}`,
         html:    `
