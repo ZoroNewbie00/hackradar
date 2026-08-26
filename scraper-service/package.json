@@ -14,7 +14,6 @@
   },
   "dependencies": {
     "@axiomhq/js": "^1.0.0",
-    "@prisma/client": "^5.14.0",
     "@upstash/redis": "^1.31.3",
     "meilisearch": "^0.41.0",
     "node-cron": "^3.0.3",
@@ -32,8 +31,7 @@
     "typescript": "^5.4.5"
   },
   "allowScripts": {
-    "@prisma/client@5.22.0": true,
-    "@prisma/engines@5.22.0": true,
-    "prisma@5.22.0": true
+    "prisma@5.22.0": true,
+    "@prisma/engines@5.22.0": true
   }
 }
