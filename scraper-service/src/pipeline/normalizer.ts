@@ -125,7 +125,11 @@ export interface NormalizedHackathon {
 let openaiClient: OpenAI | null = null;
 
 function getOpenAI(): OpenAI {
-  if (!openaiClient) openaiClient = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+  // .trim() guards against a stray trailing newline/whitespace in the env
+  // var (e.g. from pasting into a dashboard), which fetch() rejects outright
+  // as an illegal header value — every enrichment call fails, silently,
+  // for the whole process lifetime since the client is cached above.
+  if (!openaiClient) openaiClient = new OpenAI({ apiKey: process.env.OPENAI_API_KEY?.trim() });
   return openaiClient;
 }
 
