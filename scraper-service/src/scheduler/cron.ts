@@ -190,7 +190,7 @@ async function syncMeilisearch(ids: string[]): Promise<void> {
     },
   });
 
-  const docs: MeiliDoc[] = records.map(r => ({
+  const docs: MeiliDoc[] = records.map((r: any) => ({
     id:               r.id,
     slug:             r.slug,
     title:            r.title,
@@ -334,7 +334,7 @@ async function scheduledRun(): Promise<void> {
 
 if (process.env.NODE_ENV !== "test") {
   // Run immediately on cold-start
-  scheduledRun();
+  void scheduledRun();
 
   // Then every 6 hours: 0:00, 6:00, 12:00, 18:00
   cron.schedule("0 */6 * * *", scheduledRun, { timezone: "Asia/Kolkata" });
